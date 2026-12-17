@@ -4,7 +4,7 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                echo 'Source code checked out successfully'
+                echo 'Source code retrieved from GitHub'
             }
         }
 
@@ -15,7 +15,7 @@ pipeline {
                     test -f backend/Dockerfile
                     test -f frontend/index.html
                     test -f compose.yaml
-                    echo "All required project files exist"
+                    echo "Project validation successful"
                 '''
             }
         }
@@ -23,6 +23,16 @@ pipeline {
         stage('Git Verification') {
             steps {
                 sh 'git rev-parse --short HEAD'
+            }
+        }
+
+        stage('Application Health Check') {
+            steps {
+                sh '''
+                    curl --fail --silent --show-error \
+                    http://localhost:8085/api/health
+                    echo "Application health check successful"
+                '''
             }
         }
     }
