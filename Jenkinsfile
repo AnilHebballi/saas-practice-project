@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -41,8 +42,44 @@ pipeline {
 
         stage('Verify Docker Image') {
             steps {
-                sh 'docker image inspect saas-backend:v1'
-                sh 'docker images saas-backend'
+                sh '''
+                    docker image inspect saas-backend:v1
+                    docker images saas-backend
+                '''
+            }
+        }
+
+        stage('Deploy Backend') {
+            steps {
+                sh '''
+                    docker rm -f saas-backend || true
+
+                    docker run -d \
+                    --name saas-backend \
+                    --network saas-platform_default \
+                    --env-file /home/ubuntu/devops-learning/saas-platform/.env \
+                    -p 8001:8000 \
+                    saas-backend:v1
+                '''
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    for i in $(seq 1 15); do
+                        if curl --fail --silent \
+                        http://localhost:8001/api/health; then
+                            echo "Deployment successful"
+                            exit 0
+                        fi
+                        sleep 2
+                    done
+
+                    echo "Deployment health check failed"
+                    docker logs --tail 50 saas-backend
+                    exit 1
+                '''
             }
         }
     }
