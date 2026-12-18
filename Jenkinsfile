@@ -20,19 +20,29 @@ pipeline {
             }
         }
 
-        stage('Git Verification') {
-            steps {
-                sh 'git rev-parse --short HEAD'
-            }
-        }
-
         stage('Application Health Check') {
             steps {
                 sh '''
                     curl --fail --silent --show-error \
                     http://localhost:8085/api/health
-                    echo "Application health check successful"
                 '''
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    docker build \
+                    -t saas-backend:v1 \
+                    ./backend
+                '''
+            }
+        }
+
+        stage('Verify Docker Image') {
+            steps {
+                sh 'docker image inspect saas-backend:v1'
+                sh 'docker images saas-backend'
             }
         }
     }
