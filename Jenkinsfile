@@ -34,7 +34,7 @@ pipeline {
             steps {
                 sh '''
                     docker build \
-                    -t saas-backend:v1 \
+                    -t saas-backend:${BUILD_NUMBER} \
                     ./backend
                 '''
             }
@@ -43,7 +43,7 @@ pipeline {
         stage('Verify Docker Image') {
             steps {
                 sh '''
-                    docker image inspect saas-backend:v1
+                    docker image inspect saas-backend:${BUILD_NUMBER}
                     docker images saas-backend
                 '''
             }
@@ -59,7 +59,7 @@ pipeline {
                     --network saas-platform_default \
                     --env-file /home/ubuntu/devops-learning/saas-platform/.env \
                     -p 8001:8000 \
-                    saas-backend:v1
+                    saas-backend:${BUILD_NUMBER}
                 '''
             }
         }
