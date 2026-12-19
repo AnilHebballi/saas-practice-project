@@ -1,1 +1,9 @@
 .env
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# Python virtual environments
+venv/
+.venv/

@@ -1,7 +1,9 @@
+
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 import os
 import mysql.connector
+
 
 def get_connection():
     return mysql.connector.connect(
@@ -11,6 +13,7 @@ def get_connection():
         user=os.getenv("DB_USER", "saasuser"),
         password=os.getenv("DB_PASSWORD")
     )
+
 
 def initialize_database():
     connection = get_connection()
@@ -28,6 +31,7 @@ def initialize_database():
     cursor.close()
     connection.close()
 
+
 class SaaSHandler(BaseHTTPRequestHandler):
 
     def send_json(self, status, data):
@@ -37,7 +41,14 @@ class SaaSHandler(BaseHTTPRequestHandler):
         self.wfile.write(json.dumps(data).encode())
 
     def do_GET(self):
-        if self.path == "/api/health":
+
+        if self.path == "/api/version":
+            self.send_json(200, {
+                "application": "My SaaS Platform",
+                "version": os.getenv("APP_VERSION", "unknown")
+            })
+
+        elif self.path == "/api/health":
             self.send_json(200, {
                 "status": "healthy",
                 "application": "My SaaS Platform"
@@ -59,6 +70,7 @@ class SaaSHandler(BaseHTTPRequestHandler):
             self.send_json(404, {"error": "Not found"})
 
     def do_POST(self):
+
         if self.path == "/api/customers":
             length = int(self.headers.get("Content-Length", 0))
             data = json.loads(self.rfile.read(length))
@@ -95,6 +107,7 @@ class SaaSHandler(BaseHTTPRequestHandler):
 
         else:
             self.send_json(404, {"error": "Not found"})
+
 
 initialize_database()
 
